@@ -1,0 +1,7 @@
+# Not part of the app — keep deploy uploads small (root-anchored so
+# src/app/api/uploads is NOT excluded)
+/videos
+/uploads
+/_docs
+/.agents
+/.claude

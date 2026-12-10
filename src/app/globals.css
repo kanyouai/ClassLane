@@ -1,0 +1,121 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --background: #f3f5fb;
+  --surface: #ffffff;
+  --foreground: #16223d;
+  --muted: #52617a;
+  --border: #dce3f0;
+  --primary: #2946dc;
+  --primary-foreground: #ffffff;
+  --secondary: #186750;
+  --success: #16a34a;
+  --warning: #f59e0b;
+  --danger: #dc2626;
+
+  --brand-ink: #172244;
+  --brand-mint: #b9f5e1;
+  --sidebar-bg: var(--brand-ink);
+  --sidebar-border: #334268;
+  --sidebar-fg: #bfcbe4;
+  --sidebar-fg-hover: #ffffff;
+  --sidebar-active-bg: #2a385f;
+  --sidebar-active-fg: var(--brand-mint);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-mint: var(--brand-mint);
+
+  --color-sidebar-bg: var(--sidebar-bg);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-fg: var(--sidebar-fg);
+  --color-sidebar-fg-hover: var(--sidebar-fg-hover);
+  --color-sidebar-active-bg: var(--sidebar-active-bg);
+  --color-sidebar-active-fg: var(--sidebar-active-fg);
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-bricolage);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  h1 {
+    font-family: var(--font-bricolage), sans-serif;
+  }
+
+  :where(a, button):focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
+  }
+
+  :where(.brand-panel, aside) :where(a, button):focus-visible {
+    outline-color: var(--brand-mint);
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --background: #10182c;
+    --surface: #19243c;
+    --foreground: #eef3ff;
+    --muted: #b5c3db;
+    --border: #344463;
+    --primary: #a9b9ff;
+    --primary-foreground: #101e4d;
+    --secondary: #20745d;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+::selection {
+  background: color-mix(in srgb, var(--primary) 25%, transparent);
+}
+
+.brand-panel {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--brand-ink);
+  color: white;
+}
+
+.brand-panel::before,
+.brand-panel::after {
+  position: absolute;
+  z-index: -1;
+  right: -25%;
+  bottom: -22%;
+  width: 97%;
+  height: 73%;
+  border: 1px solid #5268a299;
+  border-radius: 100vmax 0 0 100vmax;
+  content: "";
+  pointer-events: none;
+}
+
+.brand-panel::after {
+  right: -29%;
+  bottom: -16%;
+  border-color: #3e797d99;
+}

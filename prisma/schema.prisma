@@ -1,0 +1,390 @@
+// Spark School Platform — data model
+// Postgres-backed (works both locally and on serverless hosts like Vercel,
+// which have no persistent local filesystem for a SQLite file).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  // Neon (and other poolers) recommend a separate unpooled connection for
+  // schema commands (db push / migrate) — the pooled URL alone can be flaky
+  // for the DDL/advisory-lock operations those commands use. Vercel's
+  // Storage -> Neon integration auto-populates DATABASE_URL_UNPOOLED, so
+  // pointing directUrl at it needs no extra env var setup on Vercel.
+  directUrl = env("DATABASE_URL_UNPOOLED")
+}
+
+enum Role {
+  ADMIN
+  TUTOR
+  ASSISTANT
+  STUDENT
+  PARENT
+  // Retired role retained for historical ticket authors and assignees.
+  SUPPORT
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum EnrollmentStatus {
+  ACTIVE
+  COMPLETED
+  WITHDRAWN
+}
+
+enum MaterialKind {
+  FILE
+  RECORDING
+}
+
+enum AttendanceStatus {
+  PRESENT
+  LATE
+  ABSENT
+  EXCUSED
+}
+
+enum MistakeSeverity {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum MistakeStatus {
+  OPEN
+  IMPROVING
+  SOLVED
+}
+
+enum PaymentMethod {
+  CASH
+  TRANSFER
+  CARD
+  OTHER
+}
+
+enum TicketStatus {
+  OPEN
+  IN_PROGRESS
+  CLOSED
+}
+
+enum TicketCategory {
+  GENERAL
+  TECHNICAL
+  BILLING
+  ACADEMIC
+  RECORDING_ISSUE
+  OTHER
+}
+
+enum AiRole {
+  USER
+  ASSISTANT
+}
+
+model User {
+  id                 Int        @id @default(autoincrement())
+  name               String
+  email              String     @unique
+  passwordHash       String
+  role               Role
+  status             UserStatus @default(ACTIVE)
+  mustChangePassword Boolean    @default(false)
+  authVersion        Int        @default(0)
+  lessonReminders   Boolean    @default(false)
+  createdAt          DateTime   @default(now())
+  updatedAt          DateTime   @updatedAt
+
+  studentProfile   Student?
+  tutorProfile     Tutor?
+  assistantProfile Assistant?
+  supportProfile   SupportAgent?
+
+  parentLinks       ParentStudent[]  @relation("ParentUser")
+  uploadedMaterials Material[]       @relation("UploadedBy")
+  addedMarks        Mark[]           @relation("MarkAddedBy")
+  addedMistakes     Mistake[]        @relation("MistakeAddedBy")
+  recordedPayments  Payment[]        @relation("PaymentRecordedBy")
+  authoredNotes     Note[]           @relation("NoteAuthor")
+  createdTickets    SupportTicket[]  @relation("TicketCreatedBy")
+  assignedTickets   SupportTicket[]  @relation("TicketAssignedTo")
+  ticketReplies     TicketReply[]
+  aiMessages        AiMessage[]
+  notifications     Notification[]
+  attendanceRecorded Attendance[]
+}
+
+model Student {
+  id          Int        @id @default(autoincrement())
+  studentCode String     @unique
+  userId      Int        @unique
+  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  grade       String?
+  phone       String?
+  feeAmount   Float      @default(0)
+  status      UserStatus @default(ACTIVE)
+  createdAt   DateTime   @default(now())
+
+  parents     ParentStudent[]
+  enrollments Enrollment[]
+  marks       Mark[]
+  mistakes    Mistake[]
+  payments    Payment[]
+  notes       Note[]          @relation("NoteStudent")
+  tickets     SupportTicket[] @relation("TicketStudent")
+}
+
+model ParentStudent {
+  id           Int      @id @default(autoincrement())
+  parentUserId Int
+  parent       User     @relation("ParentUser", fields: [parentUserId], references: [id], onDelete: Cascade)
+  studentId    Int
+  student      Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  createdAt    DateTime @default(now())
+
+  @@unique([parentUserId, studentId])
+}
+
+model Tutor {
+  id      Int     @id @default(autoincrement())
+  userId  Int     @unique
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject String?
+  phone   String?
+
+  classes Class[]
+}
+
+model Assistant {
+  id       Int      @id @default(autoincrement())
+  userId   Int      @unique
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  phone    String?
+  subjects String[] @default([])
+
+  classes ClassAssistant[]
+}
+
+model SupportAgent {
+  id     Int  @id @default(autoincrement())
+  userId Int  @unique
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Class {
+  id         Int      @id @default(autoincrement())
+  name       String
+  subject    String
+  gradeLevel String?
+  tutorId    Int?
+  tutor      Tutor?   @relation(fields: [tutorId], references: [id])
+  status     String   @default("ACTIVE")
+  createdAt  DateTime @default(now())
+
+  assistants  ClassAssistant[]
+  enrollments Enrollment[]
+  materials   Material[]
+  marks       Mark[]
+  mistakes    Mistake[]
+  notes       Note[]
+  tickets     SupportTicket[]
+  sessions    ClassSession[]
+}
+
+model ClassAssistant {
+  id          Int       @id @default(autoincrement())
+  classId     Int
+  class       Class     @relation(fields: [classId], references: [id], onDelete: Cascade)
+  assistantId Int
+  assistant   Assistant @relation(fields: [assistantId], references: [id], onDelete: Cascade)
+
+  @@unique([classId, assistantId])
+}
+
+model Enrollment {
+  id         Int              @id @default(autoincrement())
+  classId    Int
+  class      Class            @relation(fields: [classId], references: [id], onDelete: Cascade)
+  studentId  Int
+  student    Student          @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  status     EnrollmentStatus @default(ACTIVE)
+  enrolledAt DateTime         @default(now())
+  attendance Attendance[]
+
+  @@unique([classId, studentId])
+}
+
+model ClassSession {
+  id         Int          @id @default(autoincrement())
+  classId    Int
+  class      Class        @relation(fields: [classId], references: [id], onDelete: Cascade)
+  title      String
+  startsAt   DateTime     @db.Timestamptz(3)
+  endsAt     DateTime     @db.Timestamptz(3)
+  location   String?
+  seriesId   String?      @db.Uuid
+  cancelledAt DateTime?  @db.Timestamptz(3)
+  revision   Int         @default(0)
+  attendance Attendance[]
+  notices    Notification[]
+
+  @@unique([id, classId])
+  @@index([classId, startsAt])
+  @@index([seriesId, startsAt])
+}
+
+model CampusSetting {
+  id       Int    @id @default(1)
+  timeZone String @default("UTC")
+}
+
+model Attendance {
+  sessionId    Int
+  classId      Int
+  studentId    Int
+  session      ClassSession     @relation(fields: [sessionId, classId], references: [id, classId], onDelete: Cascade)
+  enrollment   Enrollment       @relation(fields: [classId, studentId], references: [classId, studentId], onDelete: Restrict)
+  status       AttendanceStatus
+  recordedById Int
+  recordedBy   User             @relation(fields: [recordedById], references: [id])
+  updatedAt    DateTime         @updatedAt
+  followedUpAt DateTime?        @db.Timestamptz(3)
+
+  @@id([sessionId, studentId])
+  @@index([studentId, classId])
+}
+
+model Material {
+  id           Int          @id @default(autoincrement())
+  classId      Int
+  class        Class        @relation(fields: [classId], references: [id], onDelete: Cascade)
+  kind         MaterialKind
+  title        String
+  description  String?
+  filePath     String
+  fileName     String
+  mimeType     String?
+  sizeBytes    Int?
+  uploadedById Int
+  uploadedBy   User         @relation("UploadedBy", fields: [uploadedById], references: [id])
+  createdAt    DateTime     @default(now())
+}
+
+model Note {
+  id        Int      @id @default(autoincrement())
+  classId   Int
+  class     Class    @relation(fields: [classId], references: [id], onDelete: Cascade)
+  studentId Int?
+  student   Student? @relation("NoteStudent", fields: [studentId], references: [id], onDelete: Cascade)
+  authorId  Int
+  author    User     @relation("NoteAuthor", fields: [authorId], references: [id])
+  title     String
+  body      String
+  createdAt DateTime @default(now())
+}
+
+model Mark {
+  id        Int      @id @default(autoincrement())
+  classId   Int
+  class     Class    @relation(fields: [classId], references: [id], onDelete: Cascade)
+  studentId Int
+  student   Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  title     String
+  score     Float
+  maxScore  Float
+  addedById Int
+  addedBy   User     @relation("MarkAddedBy", fields: [addedById], references: [id])
+  createdAt DateTime @default(now())
+  publishedAt DateTime? @db.Timestamptz(3)
+
+  @@index([studentId, publishedAt])
+}
+
+model Mistake {
+  id          Int             @id @default(autoincrement())
+  classId     Int
+  class       Class           @relation(fields: [classId], references: [id], onDelete: Cascade)
+  studentId   Int
+  student     Student         @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  topic       String
+  description String
+  severity    MistakeSeverity @default(LOW)
+  status      MistakeStatus   @default(OPEN)
+  addedById   Int
+  addedBy     User            @relation("MistakeAddedBy", fields: [addedById], references: [id])
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+}
+
+model Payment {
+  id           Int           @id @default(autoincrement())
+  studentId    Int
+  student      Student       @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  amount       Float
+  method       PaymentMethod @default(CASH)
+  note         String?
+  paidAt       DateTime      @default(now())
+  recordedById Int
+  recordedBy   User          @relation("PaymentRecordedBy", fields: [recordedById], references: [id])
+  createdAt    DateTime      @default(now())
+}
+
+model SupportTicket {
+  id           Int            @id @default(autoincrement())
+  subject      String
+  category     TicketCategory @default(GENERAL)
+  status       TicketStatus   @default(OPEN)
+  studentId    Int?
+  student      Student?       @relation("TicketStudent", fields: [studentId], references: [id])
+  classId      Int?
+  class        Class?         @relation(fields: [classId], references: [id])
+  createdById  Int
+  createdBy    User           @relation("TicketCreatedBy", fields: [createdById], references: [id])
+  assignedToId Int?
+  assignedTo   User?          @relation("TicketAssignedTo", fields: [assignedToId], references: [id])
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  replies TicketReply[]
+}
+
+model TicketReply {
+  id        Int           @id @default(autoincrement())
+  ticketId  Int
+  ticket    SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  authorId  Int
+  author    User          @relation(fields: [authorId], references: [id])
+  message   String
+  createdAt DateTime      @default(now())
+}
+
+model AiMessage {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role      AiRole
+  content   String
+  createdAt DateTime @default(now())
+}
+
+model Notification {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  body      String?
+  link      String?
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  sessionId Int?
+  session   ClassSession? @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId])
+}

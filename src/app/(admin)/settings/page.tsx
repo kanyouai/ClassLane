@@ -11,20 +11,47 @@ import { ROLE_LABEL } from "@/lib/roles";
 import { getCampusTimeZone } from "@/lib/campus-settings";
 import { saveCampusTimeZone } from "@/lib/actions/schedule";
 import { Field, Input } from "@/components/ui/form";
+import { defaultAccent, defaultPrimary, getAcademyBrand } from "@/lib/academy-brand";
+import { saveAcademyBrand } from "@/lib/actions/branding";
+import { LogoWordmark } from "@/components/brand/logo";
+import { AcademyBrandForm } from "@/components/brand/academy-brand-form";
 
 export default async function SettingsPage() {
   const user = await requireUser(["ADMIN"]);
-  const timeZone = await getCampusTimeZone();
-  const accounts = await prisma.user.findMany({
-    where: { role: { in: ["ADMIN", "TUTOR", "STUDENT", "PARENT"] } },
-    select: { id: true, name: true, email: true, role: true, status: true },
-    orderBy: { createdAt: "asc" },
-  });
+  const [timeZone, brand, accounts] = await Promise.all([
+    getCampusTimeZone(),
+    getAcademyBrand(),
+    prisma.user.findMany({
+      where: { role: { in: ["ADMIN", "TUTOR", "STUDENT", "PARENT"] } },
+      select: { id: true, name: true, email: true, role: true, status: true },
+      orderBy: { createdAt: "asc" },
+    }),
+  ]);
 
   return (
     <div>
       <PageHeader title="Settings" description="Platform and account settings." />
       <div className="grid gap-4 md:grid-cols-2 max-w-2xl">
+        <Card className="md:col-span-2">
+          <CardContent>
+            <h2 className="mb-2 font-semibold">Academy branding</h2>
+            <p className="mb-4 text-sm text-muted">Set the name, logo, and colours people see when they sign in and use ClassLane.</p>
+            <div className="mb-4 rounded-lg border border-border bg-background p-3">
+              <LogoWordmark />
+            </div>
+            <AcademyBrandForm
+              name={brand.name ?? ""}
+              primary={brand.primary ?? defaultPrimary}
+              accent={brand.accent ?? defaultAccent}
+              hasLogo={Boolean(brand.logoUrl)}
+            />
+            <div className="mt-3">
+              <CampusActionForm action={saveAcademyBrand} label="Restore ClassLane defaults" variant="outline">
+                <input type="hidden" name="brandAction" value="reset" />
+              </CampusActionForm>
+            </div>
+          </CardContent>
+        </Card>
         <Card>
           <CardContent>
             <h3 className="text-sm font-semibold mb-2">Account</h3>

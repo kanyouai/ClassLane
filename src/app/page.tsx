@@ -22,9 +22,14 @@ export default function HomePage() {
           <p className="mt-6 max-w-md text-base leading-relaxed text-muted sm:text-lg">
             Bring class schedules, attendance, and student progress together in one place.
           </p>
-          <ButtonLink href="/login" size="lg" className="mt-8">
-            Sign in <ArrowRight aria-hidden="true" className="size-4" />
-          </ButtonLink>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <ButtonLink href="/login" size="lg">
+              Sign in <ArrowRight aria-hidden="true" className="size-4" />
+            </ButtonLink>
+            {process.env.CLASSLANE_PUBLIC_DEMO === "true" && (
+              <ButtonLink href="/demo" size="lg" variant="outline">Explore the demo</ButtonLink>
+            )}
+          </div>
         </div>
         <section aria-labelledby="class-workflow" className="brand-panel rounded-[1.75rem] p-6 sm:p-9">
           <h2 id="class-workflow" className="font-display text-2xl font-bold tracking-tight sm:text-3xl">

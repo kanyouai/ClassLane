@@ -4,6 +4,8 @@
 
 **School management software for tutoring centres and small academies.** ClassLane connects class scheduling, student attendance, lesson materials, and assessment results in one place. A centre can plan a term, keep tutors on the same timetable, and give families a private view of student progress.
 
+**[Try the live demo](https://classlane-demo.vercel.app/demo)** to see fictional Maple Academy's timetable, attendance, and published results without signing in.
+
 [How it works](#how-it-works) · [Run locally](#run-locally) · [Architecture](#architecture) · [Tests](#tests) · [Pilot roadmap](#pilot-roadmap)
 
 ## How it works
@@ -18,6 +20,10 @@
 | **Guardian** | Open **Child Progress** to see upcoming classes, attendance, and published results for each linked child. |
 
 An administrator schedules a lesson and enrolls a student. The tutor records attendance and publishes an assessment when it’s ready. The student sees the result on **Today**, and their linked guardian can review it in **Child Progress**.
+
+### Add your academy's brand
+
+Go to **Settings → Academy branding** as an administrator. Enter your academy's name, choose a primary colour and an accent colour, and upload a static PNG, JPEG, or WebP logo up to 2 MB. Save to apply it to sign-in and the app navigation. **Restore ClassLane defaults** brings back the original logo and colours.
 
 ## Run locally
 

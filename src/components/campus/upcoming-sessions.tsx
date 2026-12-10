@@ -8,7 +8,7 @@ import { getCampusTimeZone } from "@/lib/campus-settings";
 import { formatSessionTime } from "@/lib/campus-time";
 
 export async function UpcomingSessions({
-  actorId, studentId, tutorId, classId, guardian = false, reminders = false, limit = 8,
+  actorId, studentId, tutorId, classId, guardian = false, reminders = false, limit = 8, showLinks = true,
 }: {
   actorId: number;
   studentId?: number;
@@ -17,6 +17,7 @@ export async function UpcomingSessions({
   guardian?: boolean;
   reminders?: boolean;
   limit?: number;
+  showLinks?: boolean;
 }) {
   const now = new Date();
   const where: Prisma.ClassSessionWhereInput = {
@@ -54,9 +55,11 @@ export async function UpcomingSessions({
         sessions.map((session) => (
           <Card key={session.id}>
             <CardContent>
-              <Link className="font-semibold text-primary hover:underline" href={`${base}/${session.classId}${studentId ? "" : `?tab=sessions&session=${session.id}`}`}>
-                {session.title}
-              </Link>
+              {showLinks ? (
+                <Link className="font-semibold text-primary hover:underline" href={`${base}/${session.classId}${studentId ? "" : `?tab=sessions&session=${session.id}`}`}>
+                  {session.title}
+                </Link>
+              ) : <span className="font-semibold">{session.title}</span>}
               {session.cancelledAt && <span className="ml-2"><Badge tone="gray">Cancelled</Badge></span>}
               {session.id === due?.id && <span className="ml-2"><Badge tone="blue">Reminder · within 24 hours</Badge></span>}
               <p className="text-sm text-muted">{session.class.name} · {formatSessionTime(session.startsAt, timeZone)}</p>

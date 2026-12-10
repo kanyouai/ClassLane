@@ -12,6 +12,7 @@ Use a private, single-academy deployment or a local process. For the bundled see
 | `AUTH_URL`, `AUTH_TRUST_HOST` | Auth.js URL and trusted proxy configuration when required by the host. Confirm the exact public origin on hosted staging. |
 | `BLOB_READ_WRITE_TOKEN`, `BLOB_STORE_ID` | Existing private storage configuration for hosted uploads. Leave unset locally. |
 | `NEXT_PUBLIC_AI_ENABLED`, `ANTHROPIC_API_KEY` | Existing optional AI settings. Keep AI disabled for the pilot. |
+| `CLASSLANE_PUBLIC_DEMO` | Optional read-only student preview for a deployment with fictional Maple Academy data. Leave unset for an academy. |
 
 ```sh
 npm ci
@@ -31,6 +32,8 @@ Open the local app and sign in. Seed credentials are for this fictional database
 | Guardian | `jules.guardian@maple.test` |
 
 ## Demo sequence
+
+In **Settings → Academy branding**, an administrator can set the academy name, logo, primary colour, and accent colour. The app adjusts colours for legibility in light and dark mode. **Restore ClassLane defaults** clears the custom brand.
 
 1. Sign in as Maya. In **Settings**, set your academy's time zone. Open **Classes**, create a class with Samir assigned, then enroll both students. In **Sessions**, schedule eight weekly lessons in one action. Reschedule one using **This lesson only**, and verify the others keep their original time. Cancel an upcoming lesson and confirm it stays in the timetable marked as cancelled. Schedule a past lesson to practise attendance.
 2. Under **Guardians**, invite a guardian and link Ari after verifying the relationship through the academy. Tutor, student, and administrator invitations use their respective admin screens. Deliver the temporary password privately. The recipient chooses a new password at first sign-in.

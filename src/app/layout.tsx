@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Bricolage_Grotesque, Inter } from "next/font/google";
+import { AcademyBrandProvider } from "@/components/brand/logo";
+import { academyTheme, getAcademyBrand } from "@/lib/academy-brand";
 import "./globals.css";
 
 const inter = Inter({
@@ -13,20 +15,27 @@ const bricolage = Bricolage_Grotesque({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: { default: "ClassLane by KanyouAI", template: "%s | ClassLane by KanyouAI" },
-  applicationName: "ClassLane",
-  description: "School operations for tutoring centres and small academies. Schedule sessions, record attendance, share materials, and publish assessment results.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { name } = await getAcademyBrand();
+  const title = name ? `${name} | ClassLane by KanyouAI` : "ClassLane by KanyouAI";
+  return {
+    title: { default: title, template: `%s | ${title}` },
+    applicationName: "ClassLane",
+    description: "School operations for tutoring centres and small academies. Schedule sessions, record attendance, share materials, and publish assessment results.",
+  };
+}
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const { name, logoUrl, primary, accent } = await getAcademyBrand();
   return (
-    <html lang="en" className={`${inter.variable} ${bricolage.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col font-sans">{children}</body>
+    <html lang="en" className={`${inter.variable} ${bricolage.variable} h-full antialiased`} style={academyTheme(primary, accent)}>
+      <body className="min-h-full flex flex-col font-sans">
+        <AcademyBrandProvider brand={{ name, logoUrl }}>{children}</AcademyBrandProvider>
+      </body>
     </html>
   );
 }

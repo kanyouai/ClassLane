@@ -74,3 +74,16 @@ The expanded Chrome suite passed on a fresh fictional schema in loopback Postgre
 | `npm run test:pilot` | Exit 0. The core workflow, publication and role isolation cases passed. The suite also verified mobile sign-in, logo and icon assets, manual fee payments and balances, assistant subject changes, retired Support account denial, ticket replies and ownership, and the disabled AI state. |
 
 The local run used filesystem storage and in-app reminders. Hosted private blob storage, live AI and provider recovery on the intended pilot host were outside this run. The supervised fictional-data rehearsal remains the release target.
+
+## Hosted ClassLane demo and academy branding
+
+The [live demo](https://classlane-demo.vercel.app/demo) uses fictional Maple Academy data in a separate Vercel project, with its own Neon database and private Blob store. The public page shows a read-only preview of one fictional student's timetable, attendance, and published results. Administrative sign-in uses a separate account.
+
+| Check | Hosted result |
+| --- | --- |
+| Vercel CLI deployment | Ready. The public demo returned HTTP 200 and fit a 390 px viewport. |
+| Sign-in and branding | Admin, tutor, student, second student, and guardian signed in. The administrator uploaded a logo, set colours, and restored defaults. An invalid image preserved the entered fields. The tutor could not open the branding settings. |
+| Attendance and results | Attendance changes persisted. A draft stayed hidden before publishing. The published score appeared for the student and linked guardian, and the guardian could not open the second student's profile. |
+| Private material storage | A tutor uploaded a worksheet to the demo Blob store. The enrolled student downloaded matching bytes, and the guardian received HTTP 403. |
+
+The hosted recovery drill and academy operator sign-off are still required before a pilot uses real records.

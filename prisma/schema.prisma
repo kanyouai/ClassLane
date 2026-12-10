@@ -241,8 +241,13 @@ model ClassSession {
 }
 
 model CampusSetting {
-  id       Int    @id @default(1)
-  timeZone String @default("UTC")
+  id             Int     @id @default(1)
+  timeZone       String  @default("UTC")
+  brandName      String? @db.VarChar(64)
+  brandPrimary   String? @db.VarChar(7)
+  brandAccent    String? @db.VarChar(7)
+  brandLogo      Bytes?
+  brandLogoKey   String? @db.VarChar(64)
 }
 
 model Attendance {

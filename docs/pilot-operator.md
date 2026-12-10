@@ -21,7 +21,7 @@ npm run db:seed
 npm run dev
 ```
 
-Open the local app and sign in. Seed credentials are for this fictional database only. All five accounts use the same fictional password, `CampusDemo-Only-2026!`. Start any environment that may receive real records with an empty database, fresh credentials, and manually provisioned initial administrator through your approved setup. Keep demo databases separate.
+Open the local app and sign in. Seed credentials are for this fictional database only. All five accounts use the same fictional password, `CampusDemo-Only-2026!`. For your own instance, follow the [self-hosting guide](self-hosting.md) to start with an empty database and create the first administrator. Keep demo databases separate.
 
 | Pilot role | Fictional sign-in |
 | --- | --- |

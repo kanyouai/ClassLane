@@ -6,7 +6,7 @@
 
 **[Try the live demo](https://classlane-demo.vercel.app/demo)** to see fictional Maple Academy's timetable, attendance, and published results without signing in.
 
-[How it works](#how-it-works) · [Run locally](#run-locally) · [Architecture](#architecture) · [Tests](#tests) · [Pilot roadmap](#pilot-roadmap)
+[How it works](#how-it-works) · [Run locally](#run-locally) · [Self-host for a university](docs/self-hosting.md) · [Architecture](#architecture) · [Tests](#tests)
 
 ## How it works
 
@@ -77,7 +77,7 @@ Open [ClassLane on localhost](http://localhost:3000). These fictional accounts u
 | Jules, Ari’s guardian | `jules.guardian@maple.test` |
 | Nia, a second student for access checks | `nia.student@maple.test` |
 
-For an existing PostgreSQL server or a hosted pilot, follow the [operator guide](docs/pilot-operator.md).
+For your university's own instance, follow the [self-hosting guide](docs/self-hosting.md). It covers a clean database, the first admin account, an HTTPS domain, storage, and your university's branding. See the [pilot operator guide](docs/pilot-operator.md) for staging and recovery checks.
 
 ## Architecture
 

@@ -579,6 +579,7 @@ try {
   await db.user.create({
     data: { email: retiredAgentEmail, name: "Fictional Former Support Agent", role: "SUPPORT", passwordHash: adminUser.passwordHash },
   });
+  await go(guest, "/login");
   await guest.getByLabel("Email", { exact: true }).fill(retiredAgentEmail);
   await guest.getByLabel("Password", { exact: true }).fill(demoPassword);
   await guest.getByRole("button", { name: "Sign in", exact: true }).click();
